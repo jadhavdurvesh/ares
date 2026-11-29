@@ -128,35 +128,35 @@ def geo_alliance(run_id: str,p: GeoMembersRequest):
     if not s: raise HTTPException(404,"Geopolitical world not found")
     try: form_alliance(s,p.members,p.name)
     except ValueError as e: raise HTTPException(422,str(e)) from e
-    return s.to_dict()
+    save_world(s); return s.to_dict()
 @app.post("/api/geopolitics/{run_id}/treaties")
 def geo_treaty(run_id: str,p: GeoTreatyRequest):
     s=get_geo_world(run_id)
     if not s: raise HTTPException(404,"Geopolitical world not found")
     try: create_treaty(s,p.members,p.name,p.kind)
     except ValueError as e: raise HTTPException(422,str(e)) from e
-    return s.to_dict()
+    save_world(s); return s.to_dict()
 @app.post("/api/geopolitics/{run_id}/sanctions")
 def geo_sanction(run_id: str,p: GeoSanctionRequest):
     s=get_geo_world(run_id)
     if not s: raise HTTPException(404,"Geopolitical world not found")
     try: impose_sanction(s,p.issuer,p.target,p.intensity)
     except ValueError as e: raise HTTPException(422,str(e)) from e
-    return s.to_dict()
+    save_world(s); return s.to_dict()
 @app.post("/api/geopolitics/{run_id}/peace-processes")
 def geo_peace(run_id: str,p: GeoPeaceRequest):
     s=get_geo_world(run_id)
     if not s: raise HTTPException(404,"Geopolitical world not found")
     try: open_peace(s,p.parties,p.mediator)
     except ValueError as e: raise HTTPException(422,str(e)) from e
-    return s.to_dict()
+    save_world(s); return s.to_dict()
 @app.put("/api/geopolitics/{run_id}/policy")
 def geo_policy(run_id: str,p: GeoPolicyRequest):
     s=get_geo_world(run_id)
     if not s: raise HTTPException(404,"Geopolitical world not found")
     try: set_geopolitical_policy(s,p.nation_id,p.policy)
     except ValueError as e: raise HTTPException(422,str(e)) from e
-    return s.to_dict()
+    save_world(s); return s.to_dict()
 @app.post("/api/geopolitics/{run_id}/recommend/{nation_id}")
 def geo_recommend(run_id: str,nation_id: str):
     s=get_geo_world(run_id)
@@ -171,7 +171,7 @@ import asyncio
 from fastapi import WebSocket, WebSocketDisconnect
 init_db()
 def get_geo_world(run_id: str):
- world=get_geo_world(run_id)
+ world=geopolitical_runs.get(run_id)
  if world is None:
   payload=get_world_payload(run_id)
   if payload is not None: world=world_from_dict(payload); geopolitical_runs[run_id]=world
@@ -198,6 +198,7 @@ def legion_execute(run_id: str):
     if not council.proposals: raise HTTPException(409,"Evaluate the LEGION council before execution")
     try: execute_council(world,council)
     except ValueError as exc: raise HTTPException(409,str(exc)) from exc
+    save_world(world); save_council(run_id,council)
     save_world(world); save_council(run_id,council)
     save_world(world); save_council(run_id,council)
     return {"world":world.to_dict(),"council":council.to_dict()}
