@@ -111,7 +111,7 @@ class GeoPolicyRequest(BaseModel):
 
 @app.post("/api/geopolitics")
 def geo_create(payload: GeoCreateRequest):
-    s=create_geopolitical_world(payload.seed,payload.nation_count); geopolitical_runs[s.run_id]=s; return s.to_dict()
+    s=create_geopolitical_world(payload.seed,payload.nation_count); geopolitical_runs[s.run_id]=s; legion_councils[s.run_id]=create_council(s); return s.to_dict()
 @app.get("/api/geopolitics/{run_id}")
 def geo_get(run_id: str):
     s=geopolitical_runs.get(run_id)
@@ -164,3 +164,33 @@ def geo_recommend(run_id: str,nation_id: str):
     n=next((x for x in s.nations if x.id==nation_id),None)
     if not n: raise HTTPException(404,"Nation not found")
     return {"nation_id":nation_id,"recommended_policy":recommend_policy(n)}
+
+from ares_sim.legion import LegionCouncil, create_council, evaluate_council, execute_council
+
+legion_councils: dict[str, LegionCouncil] = {}
+@app.post("/api/geopolitics/{run_id}/legion/evaluate")
+def legion_evaluate(run_id: str):
+    world=geopolitical_runs.get(run_id)
+    if not world: raise HTTPException(404,"Geopolitical world not found")
+    council=legion_councils.get(run_id)
+    if council is None:
+        council=create_council(world); legion_councils[run_id]=council
+    evaluate_council(world,council)
+    return {"world_turn":world.turn,"council":council.to_dict()}
+@app.post("/api/geopolitics/{run_id}/legion/execute")
+def legion_execute(run_id: str):
+    world=geopolitical_runs.get(run_id)
+    if not world: raise HTTPException(404,"Geopolitical world not found")
+    council=legion_councils.get(run_id)
+    if council is None: raise HTTPException(409,"Evaluate the LEGION council before execution")
+    try: execute_council(world,council)
+    except ValueError as exc: raise HTTPException(409,str(exc)) from exc
+    return {"world":world.to_dict(),"council":council.to_dict()}
+@app.get("/api/geopolitics/{run_id}/legion")
+def legion_status(run_id: str):
+    world=geopolitical_runs.get(run_id)
+    if not world: raise HTTPException(404,"Geopolitical world not found")
+    council=legion_councils.get(run_id)
+    if council is None:
+        council=create_council(world); legion_councils[run_id]=council
+    return {"world_turn":world.turn,"council":council.to_dict()}
