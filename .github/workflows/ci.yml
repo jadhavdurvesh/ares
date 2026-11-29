@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
-      - run: go test ./...
+      - run: go test -race ./...
         working-directory: services/go-event-gateway
   java-coordinator:
     runs-on: ubuntu-latest
