@@ -1,8 +1,11 @@
 [package]
 name = "ares-sim"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Deterministic kernel boundary for the ARES fictional sandbox"
+description = "Deterministic read-only analytical kernel for the ARES fictional geopolitical simulation"
+license = "MIT"
 
 [lib]
 path = "src/lib.rs"
+
+[dependencies]
