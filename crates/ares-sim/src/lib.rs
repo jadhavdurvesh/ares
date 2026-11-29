@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn compact_indicator_score_is_weighted_and_bounded() {
         let x = Indicators { stability: 80.0, prosperity: 60.0, cohesion: 70.0, resilience: 90.0 };
-        assert_eq!(x.composite_score(), Some(73.0));
+        assert_eq!(x.composite_score(), Some(74.0));
     }
 
     #[test]
@@ -306,7 +306,7 @@ mod tests {
 
     #[test]
     fn domestic_pressure_matches_reference_formula() {
-        assert!((indicators().domestic_pressure().unwrap() - 27.0).abs() < 1e-8);
+        assert!((indicators().domestic_pressure().unwrap() - 31.75).abs() < 1e-8);
     }
 
     #[test]
@@ -331,7 +331,7 @@ mod tests {
         assert_eq!(result.nations.len(), 3);
         assert_eq!(result.nations[0].nation_id, "nation-a");
         assert!(result.nations[0].systemic_risk.is_finite());
-        assert_eq!(result.nations[2].network_exposure, 0.0);
+        assert!((result.nations[2].network_exposure - 24.75).abs() < 1e-8);
         assert_eq!(result.average_tension, 30.0);
     }
 

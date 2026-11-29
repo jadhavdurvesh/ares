@@ -1,5 +1,5 @@
 package main
-import("context";"encoding/json";"fmt";"net/http";"net/http/httptest";"strings";"sync";"testing";"time")
+import("context";"encoding/json";"fmt";"net/http/httptest";"strings";"sync";"testing";"time")
 func event(turn int)Event{return Event{RunID:"run-alpha",Turn:turn,Category:"diplomacy",Title:fmt.Sprintf("event-%d",turn)}}
 func TestPublishSequenceAndBoundedReplay(t *testing.T){h:=NewHubWithLimits(3,4);for i:=0;i<5;i++{if _,e:=h.Publish(event(i));e!=nil{t.Fatal(e)}};got:=h.Recent(0,10);if len(got)!=3||got[0].Sequence!=3||got[2].Sequence!=5{t.Fatalf("unexpected replay: %+v",got)}}
 func TestInvalidEventDoesNotAdvanceSequence(t *testing.T){h:=NewHub();if _,e:=h.Publish(Event{RunID:"x"});e==nil{t.Fatal("expected validation error")};if h.Stats().Sequence!=0{t.Fatal("invalid event advanced sequence")}}
