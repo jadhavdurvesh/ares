@@ -106,3 +106,6 @@ def execute_council(world: World, council: LegionCouncil) -> LegionCouncil:
     council.decisions.extend(executed)
     council.decisions=council.decisions[-100:]
     return council
+
+def council_from_dict(d):
+ return LegionCouncil(run_id=d["run_id"],agents=[NationAgent(nation_id=a["nation_id"],name=a["name"],personality=a["personality"],priorities=a["priorities"],risk_tolerance=a["risk_tolerance"],memory=[AgentMemory(**m) for m in a.get("memory",[])],last_proposal=a.get("last_proposal")) for a in d["agents"]],proposals=[AgentProposal(**p) for p in d.get("proposals",[])],decisions=d.get("decisions",[]))
