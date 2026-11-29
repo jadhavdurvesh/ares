@@ -8,12 +8,12 @@
 - [ ] True fictional-world projection, layer toggles and cross-turn comparisons
 
 ## Polyglot engineering — language-by-language
-- [x] Rust: validated nine-factor nation analytics, domestic pressure, relationship network analysis and systemic risk
-- [x] Rust: deterministic snapshot analyzer and unit tests
-- [x] Go: bounded concurrent event hub, replay window, SSE stream, health/metrics endpoints and graceful shutdown
-- [x] Go: strict HTTP validation, concurrent publisher and API tests
+- [x] Rust: validated nation analytics, relationship networks, systemic risk and unit tests
+- [x] Go: bounded concurrent event hub, replay, SSE, health/metrics, graceful shutdown and race-tested CI
 - [ ] Go: durable transport adapter and CHRONICLE outbox integration
-- [ ] Java: LEGION coordinator and policy governance
+- [x] Java 21: LEGION policy candidates, deterministic conflict resolution, ranked decisions and explainable evidence
+- [x] Java: immutable decision records, validation and JUnit test suite
+- [ ] Java: versioned JSON contract and OLYMPUS snapshot integration
 - [ ] C++20: native graph analytics and performance benchmarks
 - [ ] Julia: reproducible experiment and statistical analysis toolkit
 

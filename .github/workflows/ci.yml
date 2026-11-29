@@ -52,6 +52,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - run: mvn -q test
+        working-directory: services/java-agent-coordinator
       - run: mvn -q package
         working-directory: services/java-agent-coordinator
       - run: java -cp services/java-agent-coordinator/target/classes org.ares.Coordinator --self-test
