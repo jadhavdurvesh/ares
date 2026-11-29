@@ -86,3 +86,81 @@ def update_strategy_policy(run_id: str, payload: PolicyRequest):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return state.to_dict()
+
+from ares_sim.geopolitics import World as GeopoliticalWorld, advance as advance_geopolitical, create_world as create_geopolitical_world, create_treaty, form_alliance, impose_sanction, open_peace, set_policy as set_geopolitical_policy, recommend_policy
+
+geopolitical_runs: dict[str, GeopoliticalWorld] = {}
+class GeoCreateRequest(BaseModel):
+    seed: int = Field(default=42, ge=0, le=2**31-1)
+    nation_count: int = Field(default=5, ge=3, le=5)
+class GeoMembersRequest(BaseModel):
+    members: list[str] = Field(min_length=2, max_length=5)
+    name: str = Field(min_length=2, max_length=64)
+class GeoTreatyRequest(GeoMembersRequest):
+    kind: str
+class GeoSanctionRequest(BaseModel):
+    issuer: str
+    target: str
+    intensity: float = Field(ge=0, le=100)
+class GeoPeaceRequest(BaseModel):
+    parties: list[str] = Field(min_length=2, max_length=4)
+    mediator: str
+class GeoPolicyRequest(BaseModel):
+    nation_id: str
+    policy: str
+
+@app.post("/api/geopolitics")
+def geo_create(payload: GeoCreateRequest):
+    s=create_geopolitical_world(payload.seed,payload.nation_count); geopolitical_runs[s.run_id]=s; return s.to_dict()
+@app.get("/api/geopolitics/{run_id}")
+def geo_get(run_id: str):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    return s.to_dict()
+@app.post("/api/geopolitics/{run_id}/advance")
+def geo_advance(run_id: str):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    return advance_geopolitical(s).to_dict()
+@app.post("/api/geopolitics/{run_id}/alliances")
+def geo_alliance(run_id: str,p: GeoMembersRequest):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    try: form_alliance(s,p.members,p.name)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    return s.to_dict()
+@app.post("/api/geopolitics/{run_id}/treaties")
+def geo_treaty(run_id: str,p: GeoTreatyRequest):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    try: create_treaty(s,p.members,p.name,p.kind)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    return s.to_dict()
+@app.post("/api/geopolitics/{run_id}/sanctions")
+def geo_sanction(run_id: str,p: GeoSanctionRequest):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    try: impose_sanction(s,p.issuer,p.target,p.intensity)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    return s.to_dict()
+@app.post("/api/geopolitics/{run_id}/peace-processes")
+def geo_peace(run_id: str,p: GeoPeaceRequest):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    try: open_peace(s,p.parties,p.mediator)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    return s.to_dict()
+@app.put("/api/geopolitics/{run_id}/policy")
+def geo_policy(run_id: str,p: GeoPolicyRequest):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    try: set_geopolitical_policy(s,p.nation_id,p.policy)
+    except ValueError as e: raise HTTPException(422,str(e)) from e
+    return s.to_dict()
+@app.post("/api/geopolitics/{run_id}/recommend/{nation_id}")
+def geo_recommend(run_id: str,nation_id: str):
+    s=geopolitical_runs.get(run_id)
+    if not s: raise HTTPException(404,"Geopolitical world not found")
+    n=next((x for x in s.nations if x.id==nation_id),None)
+    if not n: raise HTTPException(404,"Nation not found")
+    return {"nation_id":nation_id,"recommended_policy":recommend_policy(n)}
