@@ -1,30 +1,25 @@
 # Polyglot Monorepo Strategy
 
-ARES is one Git repository with multiple independently testable modules. Language variety is intentional, not decorative.
+ARES uses multiple languages because each has a defined engineering boundary, not to decorate GitHub's language chart.
 
-| Language | Module | Responsibility |
+| Language | Module | Real responsibility |
 |---|---|---|
-| Rust | crates/ares-sim | Memory-safe deterministic simulation kernel |
-| C++20 | native/terrain-renderer | Optional high-performance geometry and rendering |
-| Go | services/go-event-gateway | Concurrent event transport |
-| Java 21 | services/java-agent-coordinator | LEGION agent lifecycle and scheduling |
-| Python | backend, research | Reference rules engine, AI adapters, experiments |
-| TypeScript | frontend | Interactive command interface |
-| Julia | research/julia | Numerical analysis and scientific experiments |
+| TypeScript | frontend | Interactive ATLAS cartography and command interface |
+| Python | backend | Canonical OLYMPUS world transitions, API and persistence |
+| Rust | crates/ares-sim | Validated deterministic indicator and network metrics |
+| Go | services/go-event-gateway | Concurrent event fan-out using server-sent events |
+| Java 21 | services/java-agent-coordinator | Deterministic, side-effect-free LEGION proposal ranking |
+| C++20 | native/terrain-renderer | Native relationship graph analytics boundary |
+| Julia | research/julia | Offline experiment statistics and correlation |
 
 ## Integration rules
 - HTTP/JSON first; introduce gRPC/Protobuf only where justified.
 - Version cross-language message schemas.
 - Keep one canonical state-transition implementation at a time.
 - Add golden tests before migrating behavior from Python to Rust.
-- Do not add a language without ownership, tests, build instructions, and measurable value.
+- Keep Go, Java and C++ independently deployable/testable.
+- Julia remains offline research tooling.
+- Do not add a language without ownership, tests, build instructions and measurable value.
 
-## Migration sequence
-1. Stabilize the Python reference engine and define invariants.
-2. Port a small deterministic subset to Rust.
-3. Verify Rust/Python parity over identical seeded scenarios.
-4. Move canonical kernel execution only after parity and benchmark gates.
-5. Add Go event transport when async throughput is needed.
-6. Add Java coordinator when the agent worker model is mature.
-7. Use C++ only for measured geometry/rendering bottlenecks.
-8. Keep Julia in offline research and experiment tooling.
+## Why GitHub language shares can remain uneven
+GitHub Linguist measures source-code bytes, not language count, project ambition or feature importance. A small but useful Rust kernel may still occupy less than 10% of a repository dominated by the UI and reference backend. We should not add filler code just to force a chart. Language share should follow real module size.
