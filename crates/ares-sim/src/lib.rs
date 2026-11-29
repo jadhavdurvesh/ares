@@ -3,7 +3,7 @@
 pub struct Indicators { pub stability:f64, pub prosperity:f64, pub cohesion:f64, pub resilience:f64 }
 impl Indicators {
  pub fn valid(&self)->bool { [self.stability,self.prosperity,self.cohesion,self.resilience].iter().all(|v|v.is_finite() && (0.0..=100.0).contains(v)) }
- pub fn composite_score(&self)->Option<f64> { if !self.valid(){return None} Some(self.stability*.30+self.prosperity*.30+self.cohesion*.20+self.resilience*.20) }
+ pub fn composite_score(&self)->Option<f64> { if !self.valid(){return None} Some(self.stability*0.30+self.prosperity*0.30+self.cohesion*0.20+self.resilience*0.20) }
  pub fn systemic_risk(&self)->Option<f64> { self.composite_score().map(|s|100.0-s) }
 }
 #[derive(Debug,Clone,Copy)]
@@ -16,7 +16,7 @@ pub fn weighted_degree(node:usize,node_count:usize,links:&[Link])->Result<f64,Ke
  for edge in links {
   if edge.source>=node_count||edge.target>=node_count||edge.source==edge.target{return Err(KernelError::InvalidNode)}
   if [edge.trust,edge.tension,edge.trade_dependency].iter().any(|v|!v.is_finite()||!(0.0..=100.0).contains(v)){return Err(KernelError::InvalidMetric)}
-  if edge.source==node||edge.target==node {total+=edge.trust*.45+(100.0-edge.tension)*.35+edge.trade_dependency*.20;}
+  if edge.source==node||edge.target==node {total+=edge.trust*0.45+(100.0-edge.tension)*0.35+edge.trade_dependency*0.20;}
  }
  Ok(total)
 }
