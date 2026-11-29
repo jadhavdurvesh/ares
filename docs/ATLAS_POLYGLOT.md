@@ -1,29 +1,27 @@
 # ATLAS and polyglot execution model
 
-ATLAS is the interactive relationship-cartography and systems-observation layer. It consumes OLYMPUS world state and renders a schematic fictional world, bilateral relationship edges, national indicators, event history and system trends. Its coordinates are illustrative and are not geographic data.
+ATLAS is the interactive fictional-world cartography and systems-observation layer.
 
 ## Language ownership
-- TypeScript: ATLAS user interface and interaction.
+- TypeScript: ATLAS interface.
 - Python: canonical OLYMPUS simulation and CHRONICLE persistence.
-- Rust: bounded indicator scoring and weighted network exposure calculations.
-- Go: concurrent server-sent-event gateway for downstream event consumers.
-- Java: deterministic, side-effect-free LEGION proposal ranking boundary.
-- C++20: optional native relationship-graph analytics.
-- Julia: offline experiment summaries, variance and correlation analysis.
+- Rust: deterministic read-only nation and network analysis.
+- Go: bounded concurrent event fan-out, replay and Server-Sent Events for downstream observers.
+- Java: deterministic LEGION proposal ranking.
+- C++20: native relationship graph analytics.
+- Julia: offline statistical experiments.
 
-The polyglot components are independently testable. They do not silently replace Python's canonical world transitions. Cross-language ownership changes require versioned contracts and golden parity tests first.
+## Go event gateway
+Run `cd services/go-event-gateway && go test -race ./... && go run .`. Default port 8081 (override with `PORT`). Endpoints: `GET /health`, `GET /metrics`, `POST /publish`, `GET /events`, and `GET /stream`. The service uses bounded in-memory replay and bounded subscriber queues. It is auxiliary transport; CHRONICLE remains durable history.
 
-## Gateway
-Run `cd services/go-event-gateway && go run .`. `GET /health`, `POST /publish` and `GET /stream` expose a small SSE event fan-out service. It is an auxiliary service; the current React UI still reads OLYMPUS and CHRONICLE through FastAPI.
+## Rust kernel
+Run `cargo test --manifest-path crates/ares-sim/Cargo.toml`.
 
-## Kernel
-Run `cargo test --manifest-path crates/ares-sim/Cargo.toml` for Rust indicator and network-metric tests.
+## Java coordinator
+Build with `cd services/java-agent-coordinator && mvn package`.
 
-## Agent coordinator
-Build with `cd services/java-agent-coordinator && mvn package`. Run the smoke test with `java -cp target/classes org.ares.Coordinator --self-test`.
+## C++ graph
+Build with `cmake -S native/terrain-renderer -B build && cmake --build build`.
 
-## Native graph
-Build with `cmake -S native/terrain-renderer -B build && cmake --build build`. Run `build/ares-terrain-renderer --self-test`.
-
-## Research
-Run Julia tests with `julia --project=research/julia research/julia/test/runtests.jl`.
+## Julia research
+Run `julia --project=research/julia research/julia/test/runtests.jl`.
